@@ -2,25 +2,18 @@ import { auth } from "@/auth"
 import { logoutAction } from "@/app/actions/logoutAction"
 import { Button } from "@/components/ui/button"
 import FormsTable from "@/app/forms/components/FormsTable"
-import type { Form } from "@/lib/forms-store"
+import { getForms, type Form } from "@/lib/forms-store"
 
 export const metadata = {
   title: "Forms | Dashboard",
   description: "Manage all your forms in one place.",
 }
 
-async function getForms(): Promise<Form[]> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
-  const res = await fetch(`${baseUrl}/api/forms`, { cache: "no-store" })
-  if (!res.ok) throw new Error("Failed to fetch forms")
-  return res.json()
-}
-
 export default async function FormsPage() {
   const session = await auth()
   const email = session?.user?.email ?? ""
   const role = session?.user?.role ?? "Unknown"
-  const forms = await getForms()
+  const forms = getForms()
   const isAdmin = role === "Admin"
 
   return (

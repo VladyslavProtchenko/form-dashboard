@@ -1,17 +1,23 @@
 import { auth } from "@/auth"
 import { NextResponse } from "next/server"
 
-const PROTECTED_ROUTES = ["/forms"]
+const PROTECTED_PAGES = ["/forms"]
+const PROTECTED_API = ["/api/forms"]
 const AUTH_ROUTES = ["/login"]
 
 export default auth((req) => {
   const { pathname } = req.nextUrl
   const session = req.auth
 
-  const isProtected = PROTECTED_ROUTES.some((r) => pathname.startsWith(r))
+  const isProtectedPage = PROTECTED_PAGES.some((r) => pathname.startsWith(r))
+  const isProtectedApi = PROTECTED_API.some((r) => pathname.startsWith(r))
   const isAuthRoute = AUTH_ROUTES.includes(pathname)
 
-  if (isProtected && !session) {
+  if (isProtectedApi && !session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
+
+  if (isProtectedPage && !session) {
     return NextResponse.redirect(new URL("/login", req.url))
   }
 
@@ -21,5 +27,5 @@ export default auth((req) => {
 })
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 }

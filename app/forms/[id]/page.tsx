@@ -2,24 +2,16 @@ import { auth } from "@/auth"
 import { redirect, notFound } from "next/navigation"
 import Link from "next/link"
 import FormEditor from "@/app/forms/components/FormEditor"
-import type { Form } from "@/lib/forms-store"
+import { getFormById } from "@/lib/forms-store"
 
 export const metadata = { title: "Edit Form | Dashboard" }
-
-async function getForm(id: string): Promise<Form | null> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
-  const res = await fetch(`${baseUrl}/api/forms/${id}`, { cache: "no-store" })
-  if (res.status === 404) return null
-  if (!res.ok) throw new Error("Failed to fetch form")
-  return res.json()
-}
 
 export default async function EditFormPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await auth()
   if (session?.user?.role !== "Admin") redirect("/forms")
 
   const { id } = await params
-  const form = await getForm(id)
+  const form = getFormById(id)
   if (!form) notFound()
 
   return (
